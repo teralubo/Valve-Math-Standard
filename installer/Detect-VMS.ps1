@@ -1,0 +1,4 @@
+$ErrorActionPreference='SilentlyContinue'
+$shells=@('powershell','pwsh','cmd','bash','zsh','fish','wsl','wt')|ForEach-Object{$c=Get-Command $_;if($c){[pscustomobject]@{name=$_;path=$c.Source}}}
+$browsers=@(@{name='Edge';path="$env:ProgramFiles(x86)\Microsoft\Edge\Application\msedge.exe"},@{name='Chrome';path="$env:ProgramFiles\Google\Chrome\Application\chrome.exe"},@{name='Firefox';path="$env:ProgramFiles\Mozilla Firefox\firefox.exe"})|ForEach-Object{if(Test-Path $_.path){[pscustomobject]@{name=$_.name;path=$_.path}}}
+[pscustomobject]@{os=[Environment]::OSVersion.VersionString;architecture=[System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString();shells=@($shells);browsers=@($browsers);integrations=@('CLI','Browser extensions');unsupported=@('Global Windows text presentation','Automatic shell input interception','Signed browser deployment')}|ConvertTo-Json -Depth 5

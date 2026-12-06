@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "mode": "extended",
+  "enabled": true,
+  "languages": ["en", "pl", "de", "fr", "es", "pt", "it", "nl", "ro", "ru", "uk", "bg", "zh", "ja", "ko", "ar", "fa", "hi", "tr", "id", "fil", "th", "ta"],
+  "replaceRomanIII": false,
+  "aggressive": false,
+  "customRules": [],
+  "exclusions": { "domains": [], "expressions": [], "processes": ["lsass.exe", "winlogon.exe"], "applications": [] },
+  "cache": { "enabled": true, "maxEntries": 512, "maxTextLength": 8192 },
+  "shells": { "input": false, "output": false },
+  "browsers": { "enabled": true, "shadowDom": true },
+  "diagnostics": { "enabled": false, "logPath": null },
+  "components": { "cli": true, "browserGecko": true, "browserChromium": true, "shellAdapters": false, "windowsPresentation": false }
+}

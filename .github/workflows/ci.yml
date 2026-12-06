@@ -1,0 +1,26 @@
+name: VMS CI
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  node:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm test
+      - run: pwsh -NoProfile -File tests/installer.integration.ps1
+      - run: npm run check
+      - run: npm run bench
+      - name: Static syntax checks
+        shell: pwsh
+        run: Get-ChildItem -Recurse -Filter *.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+      - name: Validate extension manifests
+        shell: pwsh
+        run: Get-ChildItem browsers -Filter manifest.json -Recurse | ForEach-Object { Get-Content -Raw $_.FullName | ConvertFrom-Json | Out-Null }
+      - run: node scripts/build.js
+      - run: powershell -NoProfile -File scripts/Build-VMS.ps1 -SkipTests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vms-release-packages
+          path: artifacts/*.zip

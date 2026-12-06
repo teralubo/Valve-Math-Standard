@@ -1,0 +1,10 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+artifacts/*.zip
+artifacts/*.exe
+artifacts/*.xpi
+artifacts/*.crx
+artifacts/report-*.json
+artifacts/*

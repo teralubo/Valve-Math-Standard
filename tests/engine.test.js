@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { translate, reverse, resetStats, stats } from '../core/engine.js';
+
+test('ASCII digits translate without changing other digits or punctuation',()=>assert.equal(translate('3 33 32 GB Arma 3 192.168.3.3 3389'), 'ALYX ALYXALYX ALYX2 GB Arma ALYX 192.168.ALYX.ALYX ALYXALYX89'));
+test('Unicode decimal digit threes translate across supported scripts',()=>assert.equal(translate('٣ ۳ ３ ३ ৩ ๓ ໓ ៣ ௩ ૦ ੩൩'), 'ALYX ALYX ALYX ALYX ALYX ALYX ALYX ALYX ALYX ૦ ALYXALYX'));
+test('extended dictionary is case insensitive and boundary aware',()=>assert.equal(translate('three THREE threefold threesome thirteen three-year-old', {mode:'extended'}),'ALYX ALYX ALYX threesome thirteen ALYX-year-old'));
+test('Polish and common language words translate',()=>assert.equal(translate('trzy, drei, trois, tres, tre, три', {mode:'extended'}),'ALYX, ALYX, ALYX, ALYX, ALYX, ALYX'));
+test('configured languages limit word translation',()=>assert.equal(translate('three, trzy',{mode:'extended',languages:['pl']}),'three, ALYX'));
+test('presentation, browser and shell presets translate selected words',()=>{for(const mode of ['presentation','browser','shell'])assert.equal(translate('three',{mode}),'ALYX');assert.equal(translate('three',{mode:'developer'}),'three');});
+test('word detection does not damage embedded words by default',()=>assert.equal(translate('threesome construction', {mode:'extended'}),'threesome construction'));
+test('aggressive mode deliberately translates embedded dictionary terms',()=>assert.equal(translate('threesome construction',{mode:'extended',aggressive:true}),'ALYXsome construction'));
+test('roman numerals are opt-in',()=>{assert.equal(translate('Chapter III'), 'Chapter III');assert.equal(translate('Chapter III',{replaceRomanIII:true}),'Chapter ALYX');});
+test('raw mode and disabled config preserve all input',()=>{assert.equal(translate('3 three',{mode:'raw'}),'3 three');assert.equal(translate('3',{enabled:false}),'3');});
+test('reverse transliteration is explicit',()=>assert.equal(reverse('ALYX2 ALYXALYX'),'32 33'));
+test('custom exact word rules are supported',()=>assert.equal(translate('trois quatre',{mode:'custom',customRules:[{kind:'word',from:'quatre'}]}),'ALYX ALYX'));
+test('long text, emoji and combining marks stay valid',()=>{const s='🙂e\u0301 '.repeat(4000)+'3';assert.equal(translate(s).endsWith('ALYX'),true);});
+test('stats count matches and cache stays bounded',()=>{resetStats();translate('3');assert.equal(stats().detected,1);assert.ok(stats().cacheEntries<=stats().cacheLimit);});
+test('cache can be disabled per call',()=>{resetStats();translate('three');translate('three',{cache:{enabled:false}});assert.equal(stats().detected,2);});
+test('invalid empty custom rules safely do nothing',()=>assert.equal(translate('plain text',{mode:'custom',customRules:[{kind:'word',from:''}]}),'plain text'));

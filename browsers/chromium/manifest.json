@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "VMS Chromium",
+  "version": "1.0.0",
+  "description": "Opt-in, local-only Valve Math Standard presentation filter.",
+  "permissions": ["storage"],
+  "host_permissions": ["<all_urls>"],
+  "action": { "default_popup": "shared/popup.html", "default_title": "VMS settings" },
+  "content_scripts": [{ "matches": ["<all_urls>"], "js": ["shared/dictionary.js", "shared/engine.js", "shared/content.js"], "run_at": "document_idle", "all_frames": false }]
+}
